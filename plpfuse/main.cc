@@ -266,7 +266,7 @@ int rfsv_write(const char *buf, long offset, long len, const char *name) {
 int rfsv_setmtime(const char *name, long time) {
     if (!a)
         return -ENODEV;
-    return epocerr_to_errno(a->fsetmtime(name, PsiTime(time)));
+    return epocerr_to_errno(a->fsetmtime(name, PsiTime(time, nullptr)));
 }
 
 int rfsv_setsize(const char *name, long size) {
