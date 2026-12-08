@@ -21,6 +21,7 @@
 
 #include "config.h"
 
+#include <cstddef>
 #include <iostream>
 #include <cstdint>
 
@@ -136,7 +137,7 @@ public:
     *
     * @param time A Unix time value for initialization.
     */
-    PsiTime(time_t time);
+    PsiTime(time_t time, psi_timezone *_ptz = nullptr);
 
     /**
     * Contructs a new instance.

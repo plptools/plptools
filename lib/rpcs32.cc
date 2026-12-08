@@ -198,7 +198,7 @@ Enum<RFSV::errs> RPCS32::setTime(time_t time) {
     // cout << "settime" << endl;
     if ((res = getMachineInfo(mi)) == RFSV::E_PSI_GEN_NONE) {
         if (PsiZone::getInstance().getZone(ptz)) {
-            pt = PsiTime(time);
+            pt = PsiTime(time, &ptz);
             a.addDWord(pt.getPsiTimeLo());
             a.addDWord(pt.getPsiTimeHi());
             a.addDWord(mi.countryCode);

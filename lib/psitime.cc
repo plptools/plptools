@@ -32,15 +32,18 @@ PsiTime::PsiTime(void) {
     setUnixNow();
 }
 
-PsiTime::PsiTime(time_t time) {
-    ptzValid = false;
+PsiTime::PsiTime(time_t time, psi_timezone *_ptz) {
+    if (_ptz != nullptr) {
+        ptz = *_ptz;
+        ptzValid = true;
+    } else {
+        ptzValid = false;
+    }
     gettimeofday(&utv, &utz);
     setUnixTime(time);
 }
 
 PsiTime::PsiTime(psi_timeval *_ptv, psi_timezone *_ptz) {
-    if (_ptv != nullptr)
-        ptv = *_ptv;
     if (_ptz != nullptr) {
         ptz = *_ptz;
         ptzValid = true;
