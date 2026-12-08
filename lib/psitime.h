@@ -125,7 +125,7 @@ typedef struct psi_timezone_t {
 class PsiTime {
 public:
     /**
-    * Contructs a new instance.
+    * Constructs a new instance.
     *
     * @param _utv A Unix time value for initialization.
     * @param _utz A Unix timezone for initialization.
@@ -133,14 +133,17 @@ public:
     PsiTime(struct timeval *_utv, struct timezone *_utz = nullptr);
 
     /**
-    * Contructs a new instance.
+    * Constructs a new instance.
     *
-    * @param time A Unix time value for initialization.
+    * If `_ptz` is null, the Psion is assumed to be in the same time zone as the host PC.
+    *
+    * @param time A Unix time value for initialization; must be UTC.
+    * @param _ptz A Psion timezone for initialization; used when converting `time` to the Psion's local time.
     */
-    PsiTime(time_t time, psi_timezone *_ptz = nullptr);
+    PsiTime(time_t time, psi_timezone *_ptz);
 
     /**
-    * Contructs a new instance.
+    * Constructs a new instance.
     *
     * @param _ptv A Psion time value for initialization.
     * @param _ptz A Psion timezone for initialization.
@@ -148,7 +151,7 @@ public:
     PsiTime(psi_timeval *_ptv, psi_timezone *_ptz = nullptr);
 
     /**
-    * Contructs a new instance.
+    * Constructs a new instance.
     *
     * @param _ptvHi The high 32 bits of a Psion time value for initialization.
     * @param _ptvLo The low 32 bits of a Psion time value for initialization.

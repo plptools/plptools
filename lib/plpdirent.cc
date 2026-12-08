@@ -47,7 +47,7 @@ PlpDirent::PlpDirent()
 : size(0)
 , attr(0)
 , UID()
-, time(time_t(0))
+, time(time_t(0), nullptr)
 , attrstr("")
 , dirname_("")
 , name("") {
