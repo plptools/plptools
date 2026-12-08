@@ -231,7 +231,7 @@ static long long deviceUTCOffsetSeconds(psi_timezone *ptz) {
  * Store SIBO 'local' time as Unix UTC time.
  */
 void PsiTime::setSiboTime(uint32_t stime) {
-    utv.tv_sec = stime - deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr);
+    utv.tv_sec = stime - deviceUTCOffsetSeconds(nullptr);
     utv.tv_usec = 0;
 }
 
@@ -239,7 +239,7 @@ void PsiTime::setSiboTime(uint32_t stime) {
  * Get stored Unix UTC time as SIBO 'local' time.
  */
 uint32_t PsiTime::getSiboTime(void) {
-    return utv.tv_sec + deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr);
+    return utv.tv_sec + deviceUTCOffsetSeconds(nullptr);
 }
 
 /* psi2unix()
