@@ -191,48 +191,47 @@ ostream &operator<<(ostream &s, const PsiTime &t) {
  */
 #define EPOCH_DIFF 0x00dcddb30f2f8000ULL
 
-/* evalOffset()
- * Returns the difference between a local time from the Psion and the UTC
- * time of the local machine, in microseconds.
+/**
+ * Returns the UTC offset used to convert timestamps to/from the Psion.
+ *
+ * RFSV's timestamps are always given in EPOC's (weird) idea of localtime (neither EPOC16 nor EPOC32 handle DST
+ * correctly; it's either on or off for all timestamps irrespective of time of year), meaning that the transform will
+ * always be a constant, at most only dependent on the PC's current UTC offset.
  */
-static long long evalOffset(psi_timezone ptz, time_t ptime, bool valid) {
+static long long deviceUTCOffsetSeconds(psi_timezone *ptz) {
     int64_t offset = 0;
+    if (ptz) {
 
-    // Get the difference between Psion's and local machine's current offsets.
-    if (valid) { // EPOC32 only, once getMachineInfo() has been called
-        offset = ptz.utc_offset; // timezone offset (without DST offset)
-        offset += ptz.dst_zones & PsiTime::PSI_TZ_HOME ? 3600 : 0; // DST only
-        time_t now = time(NULL);
-        offset -= localtime(&now)->tm_gmtoff; // timezone + DST offsets
-    } else { // Fallback. Use PSI_TZ environment variable (e.g. "-3600").
+        // Use the 'time zone' from the Psion if we have one.
+        // There's no support for reading the time zone from EPOC16, so this code path is EPOC32 only.
+        return ptz->utc_offset + (ptz->dst_zones & PsiTime::PSI_TZ_HOME ? 3600 : 0);
+
+    } else {
+
+        // If we don't know the Psion's time zone, we use the `PSI_TZ` environment variable if it's set.
         const char *offstr = getenv("PSI_TZ");
-        if (offstr != 0) {
-            char *err = 0;
+        if (offstr != nullptr) {
+            char *err = nullptr;
             offset = strtol(offstr, &err, 10);
-            if (*err != '\0') {
-                offset = 0;
+            if (*err == '\0') {
+                return offset;
             }
         }
+
+        // If the `PSI_TZ` environment variable isn't set (or we weren't able to convert it to a number), we assume the
+        // PC and Psion have the same localtime and are in the same time zone. We therefore calculate the UTC offset
+        // to match the PC's current UTC offset.
+        time_t now = time(NULL);
+        return localtime(&now)->tm_gmtoff;
+
     }
-    // Fallback. Assume that both Psion and local machine have the same
-    // timezone and DST settings, then offset will still be 0 at this point.
-
-    // Convert the input time to UTC by substracting (adding to the offset)
-    // its timezone and DST offsets using the local machine's time settings.
-    // They'll be re-added by localtime() when displaying timestamps.
-    offset += localtime(&ptime)->tm_gmtoff;
-    offset *= 1000000;
-
-    return offset;
 }
 
 /* setSiboTime()
  * Store SIBO 'local' time as Unix UTC time.
  */
 void PsiTime::setSiboTime(uint32_t stime) {
-    long long micro = evalOffset(ptz, stime, false);
-
-    utv.tv_sec = stime - micro/1000000;
+    utv.tv_sec = stime - deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr);
     utv.tv_usec = 0;
 }
 
@@ -240,9 +239,7 @@ void PsiTime::setSiboTime(uint32_t stime) {
  * Get stored Unix UTC time as SIBO 'local' time.
  */
 uint32_t PsiTime::getSiboTime(void) {
-    long long micro = evalOffset(ptz, utv.tv_sec, false);
-
-    return utv.tv_sec + micro/1000000;
+    return utv.tv_sec + deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr);
 }
 
 /* psi2unix()
@@ -255,7 +252,7 @@ void PsiTime::psi2unix(void) { // epoc2unix
 
     /* Substract EPOC's idea of UTC offset */
     micro -= EPOCH_DIFF;
-    micro -= evalOffset(ptz, micro / 1000000, ptzValid);
+    micro -= (deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr) * 1000000);
 
     utv.tv_sec = micro / 1000000;
     utv.tv_usec = micro % 1000000;
@@ -269,7 +266,7 @@ void PsiTime::unix2psi(void) { // unix2epoc
     uint64_t micro = (uint64_t)utv.tv_sec * 1000000ULL + utv.tv_usec;
 
     /* Add EPOC's idea of UTC offset */
-    micro += evalOffset(ptz, utv.tv_sec, ptzValid);
+    micro += (deviceUTCOffsetSeconds(ptzValid ? &ptz : nullptr) * 1000000);
     micro += EPOCH_DIFF;
 
     ptv.tv_low = micro & 0x0ffffffff;
