@@ -1062,6 +1062,7 @@ int FTP::session(DeviceEndpoint &deviceEndpoint, RFSV &rfsv, RPCS &rpcs, rclip &
         }
         // RPCS commands
         if (!strcmp(argv[0], "settime")) {
+            // time(NULL) is UTC
             if ((res = rpcs.setTime(time(NULL))) != RFSV::E_PSI_GEN_NONE) {
                 cerr << _("Error: ") << res << endl;
             }
