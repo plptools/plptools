@@ -44,6 +44,8 @@ PsiTime::PsiTime(time_t time, psi_timezone *_ptz) {
 }
 
 PsiTime::PsiTime(psi_timeval *_ptv, psi_timezone *_ptz) {
+    if (_ptv != nullptr)
+        ptv = *_ptv;
     if (_ptz != nullptr) {
         ptz = *_ptz;
         ptzValid = true;
